@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Rompecabezas</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: #f0f0f0;
+      font-family: Arial, sans-serif;
+    }
+    canvas {
+      border: 2px solid #333;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="puzzleCanvas" width="600" height="600"></canvas>
+
+  <script>
+    const canvas = document.getElementById("puzzleCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const rows = 3;
+    const cols = 3;
+    const pieceWidth = canvas.width / cols;
+    const pieceHeight = canvas.height / rows;
+
+    const img = new Image();
+    img.src = "foto.jpg"; // 👈 usa el mismo nombre de tu foto aquí
+    let pieces = [];
+    let shuffled = [];
+    let selected = null;
+
+    img.onload = () => {
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          pieces.push({ x, y });
+        }
+      }
+      shuffled = shuffle([...pieces]);
+      draw();
+    };
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < shuffled.length; i++) {
+        let sx = pieces[i].x * pieceWidth;
+        let sy = pieces[i].y * pieceHeight;
+        let dx = shuffled[i].x * pieceWidth;
+        let dy = shuffled[i].y * pieceHeight;
+        ctx.drawImage(img, sx, sy, pieceWidth, pieceHeight, dx, dy, pieceWidth, pieceHeight);
+      }
+    }
+
+    canvas.addEventListener("click", (e) => {
+      const x = Math.floor(e.offsetX / pieceWidth);
+      const y = Math.floor(e.offsetY / pieceHeight);
+      const index = shuffled.findIndex(p => p.x === x && p.y === y);
+
+      if (selected === null) {
+        selected = index;
+      } else {
+        [shuffled[selected], shuffled[index]] = [shuffled[index], shuffled[selected]];
+        selected = null;
+        draw();
+        checkWin();
+      }
+    });
+
+    function checkWin() {
+      for (let i = 0; i < pieces.length; i++) {
+        if (pieces[i].x !== shuffled[i].x || pieces[i].y !== shuffled[i].y) {
+          return;
+        }
+      }
+      setTimeout(() => alert("🎉 ¡Felicidades! Armáste el rompecabezas ❤️"), 100);
+    }
+  </script>
+</body>
+</html>
